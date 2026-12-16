@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="GigHub.Api/GigHub.Api.csproj" />
+  <Project Path="GigHub.Tests/GigHub.Tests.csproj" />
+</Solution>
