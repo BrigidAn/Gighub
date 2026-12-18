@@ -45,7 +45,7 @@ public class AuthController(UserManager<AppUser> userManager, TokenService token
     {        
         var user = await userManager.FindByEmailAsync(request.Email);
 
-        if (User is null || !await userManager.CheckPasswordAsync(user, request.Password))
+        if (user is null || !await userManager.CheckPasswordAsync(user, request.Password))
         {
             return Unauthorized(new { message = "Invalid email or password."});
         }

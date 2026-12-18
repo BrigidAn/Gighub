@@ -1,6 +1,5 @@
+using GigHub.Api.Dtos;
 using GigHub.Api.Models;
-
-namespace GigHub.Api.Dtos;
 
 public static class ServiceMappings
 {
@@ -15,5 +14,9 @@ public static class ServiceMappings
             s.Category.Name,
             s.FreelancerId,
             s.Freelancer.DisplayName,
-            s.CreatedAt));
+            s.CreatedAt,
+            s.Orders
+                .Where(o => o.Review != null)
+                .Average(o => (double?)o.Review!.Rating),
+            s.Orders.Count(o => o.Review != null)));
 }

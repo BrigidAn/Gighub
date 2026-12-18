@@ -26,4 +26,6 @@ public record ServiceResponse(
     string CategoryName,
     string FreelancerId,
     string FreelancerName,
-    DateTime CreatedAt);
+    DateTime CreatedAt,
+    double? AverageRating,
+    int ReviewCount);
