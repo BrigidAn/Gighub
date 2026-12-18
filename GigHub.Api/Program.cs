@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json.Serialization;
 using GigHub.Api.Auth;
 using GigHub.Api.Data;
 using GigHub.Api.Models;
@@ -53,7 +54,9 @@ builder.Services
 builder.Services.AddAuthorization();
 builder.Services.AddScoped<TokenService>();
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(o =>
+        o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddOpenApi(options =>
 {
     options.AddDocumentTransformer((document, _, _) =>
@@ -112,6 +115,6 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-await RoleSeeder.SeedAsync(app.Services);
+//await RoleSeeder.SeedAsync(app.Services);
 
 app.Run();
