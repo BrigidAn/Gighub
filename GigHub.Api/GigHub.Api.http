@@ -1,6 +1,25 @@
-@GigHub.Api_HostAddress = http://localhost:5204
+@baseUrl = http://localhost:5116
 
-GET {{GigHub.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### Register a freelancer
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
 
-###
+{
+  "email": "thandi@example.com",
+  "password": "Password123!",
+  "displayName": "Thandi M",
+  "role": "Freelancer"
+}
+
+### Login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "thandi@example.com",
+  "password": "Password123!"
+}
+
+### Who am I? (paste a token after Bearer)
+GET {{baseUrl}}/api/auth/me
+Authorization: Bearer PASTE_TOKEN_HERE
