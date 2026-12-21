@@ -16,6 +16,9 @@ public record UpdateServiceRequest(
     [Range(0, 1_000_000)] decimal PriceFrom,
     [Range(0, 1_000_000)] decimal PriceTo);
 
+public record AssistRequest(
+    [Required, MinLength(10), MaxLength(1500)] string Notes);
+
 public record ServiceResponse(
     int Id,
     string Title,

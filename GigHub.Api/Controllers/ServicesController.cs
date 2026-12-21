@@ -1,16 +1,18 @@
 using System.Security.Claims;
+using GigHub.Api.Ai;
 using GigHub.Api.Data;
 using GigHub.Api.Dtos;
 using GigHub.Api.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 
 namespace GigHub.Api.Controllers;
 
 [ApiController]
 [Route("api/services")]
-public class ServicesController(AppDbContext db) : ControllerBase
+public class ServicesController(AppDbContext db, IListingAssistant assistant) : ControllerBase
 {
     private string? CurrentUserId => User.FindFirstValue(ClaimTypes.NameIdentifier);
 
@@ -72,7 +74,32 @@ public class ServicesController(AppDbContext db) : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = service.Id }, response);
     }
 
-    // Your turn: Update (PUT)
+    [Authorize(Roles = Roles.Freelancer)]
+    [EnableRateLimiting("ai")]
+    [HttpPost("assist")]
+    public async Task<ActionResult<CleanSuggestion>> Assist(
+     AssistRequest request, CancellationToken cancellationToken)
+    {
+        var categories = await db.Categories
+            .Select(c => new CategoryOption(c.Id, c.Name))
+            .ToListAsync(cancellationToken);
+
+        try
+        {
+            var raw = await assistant.SuggestAsync(request.Notes, categories, cancellationToken);
+            var clean = ListingSuggestionCleaner.Clean(raw, categories.Select(c => c.Id));
+            return Ok(clean);
+        }
+        catch (AiUnavailableException ex)
+        {
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new
+            {
+                message = "The listing assistant is unavailable right now. You can still write your listing manually.",
+                detail = ex.Message,
+            });
+        }
+    }
+
     [Authorize(Roles = Roles.Freelancer)]
     [HttpPut("{id:int}")]
     public async Task<ActionResult<ServiceResponse>> Update(UpdateServiceRequest request, int id)
@@ -96,7 +123,7 @@ public class ServicesController(AppDbContext db) : ControllerBase
 
         if (!await db.Categories.AnyAsync(c => c.Id == request.CategoryId))
         {
-            return BadRequest(new {message = "Category does not exist"});
+            return BadRequest(new { message = "Category does not exist" });
         }
 
         service.Title = request.Title.Trim();
