@@ -1,3 +1,5 @@
+using Pgvector;
+
 namespace GigHub.Api.Models;
 
 public class Service
@@ -17,4 +19,5 @@ public class Service
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public List<Order> Orders { get; set; } = [];
+    public Vector? Embedding { get; set; }
 }

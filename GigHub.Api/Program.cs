@@ -104,6 +104,19 @@ builder.Services.AddHttpClient<IListingAssistant, GeminiListingAssistant>(client
     client.Timeout = TimeSpan.FromSeconds(20);
 });
 
+builder.Services.AddHttpClient<IEmbeddingService, GeminiEmbeddingService>(client =>
+{
+    client.BaseAddress = new Uri("https://generativelanguage.googleapis.com/");
+    client.Timeout = TimeSpan.FromSeconds(15);
+});
+
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql(
+        builder.Configuration.GetConnectionString("DefaultConnection"),
+        o => o.UseVector()));
+
+builder.Services.AddHostedService<EmbeddingBackfillService>();
+
 builder.Services.AddRateLimiter(o =>
 {
     o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -115,6 +128,17 @@ builder.Services.AddRateLimiter(o =>
                 PermitLimit = 10,
                 Window = TimeSpan.FromMinutes(1),
             }));
+
+    o.AddPolicy("search", context =>
+    RateLimitPartition.GetFixedWindowLimiter(
+        partitionKey: context.User.FindFirstValue(ClaimTypes.NameIdentifier)
+                      ?? context.Connection.RemoteIpAddress?.ToString()
+                      ?? "unknown",
+        factory: _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 30,
+            Window = TimeSpan.FromMinutes(1),
+        }));
 });
 
 var app = builder.Build();

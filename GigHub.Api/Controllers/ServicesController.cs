@@ -7,12 +7,14 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
+using Pgvector.EntityFrameworkCore;
+using Pgvector;
 
 namespace GigHub.Api.Controllers;
 
 [ApiController]
 [Route("api/services")]
-public class ServicesController(AppDbContext db, IListingAssistant assistant) : ControllerBase
+public class ServicesController(AppDbContext db, IListingAssistant assistant, IEmbeddingService embeddings, ILogger<ServicesController> logger, IConfiguration config) : ControllerBase
 {
     private string? CurrentUserId => User.FindFirstValue(ClaimTypes.NameIdentifier);
 
@@ -131,6 +133,7 @@ public class ServicesController(AppDbContext db, IListingAssistant assistant) : 
         service.CategoryId = request.CategoryId;
         service.PriceFrom = request.PriceFrom;
         service.PriceTo = request.PriceTo;
+        service.Embedding = null;
 
         await db.SaveChangesAsync();
 
@@ -160,5 +163,50 @@ public class ServicesController(AppDbContext db, IListingAssistant assistant) : 
         await db.SaveChangesAsync();
 
         return NoContent();
+    }
+
+    [EnableRateLimiting("search")]
+    [HttpGet("search")]
+    public async Task<ActionResult<List<ServiceResponse>>> Search(
+    [FromQuery] string q, CancellationToken cancellationToken)
+    {
+        q = q?.Trim() ?? string.Empty;
+        if (q.Length is < 3 or > 300)
+            return BadRequest(new { message = "Search must be between 3 and 300 characters." });
+
+        try
+        {
+            var values = await embeddings.EmbedQueryAsync(q, cancellationToken);
+            var queryVector = new Vector(values);
+
+            var maxDistance = config.GetValue("Search:MaxDistance", 0.5);
+
+            var results = await db.Services
+                .Where(s => s.Embedding != null
+                            && s.Embedding.CosineDistance(queryVector) <= maxDistance)
+                .OrderBy(s => s.Embedding!.CosineDistance(queryVector))
+                .Take(10)
+                .ToResponse()
+                .ToListAsync(cancellationToken);
+
+            return Ok(results);
+        }
+        catch (AiUnavailableException ex)
+        {
+            logger.LogWarning(ex, "Semantic search unavailable; falling back to keyword search.");
+
+            var escaped = q.Replace(@"\", @"\\").Replace("%", @"\%").Replace("_", @"\_");
+            var pattern = $"%{escaped}%";
+
+            var results = await db.Services
+            .Where(s => EF.Functions.ILike(s.Title, pattern, @"\")
+                || EF.Functions.ILike(s.Description, pattern, @"\"))
+                .OrderByDescending(s => s.CreatedAt)
+                .Take(10)
+                .ToResponse()
+                .ToListAsync(cancellationToken);
+
+            return Ok(results);
+        }
     }
 }

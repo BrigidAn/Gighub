@@ -1,3 +1,4 @@
+using GigHub.Api.Ai;
 using GigHub.Api.Models;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -14,6 +15,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
+        builder.HasPostgresExtension("vector");
         base.OnModelCreating(builder);
 
         builder.Entity<Service>(e =>
@@ -21,6 +23,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
             e.Property(s => s.Title).HasMaxLength(120);
             e.Property(s => s.PriceFrom).HasPrecision(10, 2);
             e.Property(s => s.PriceTo).HasPrecision(10, 2);
+            e.Property(s => s.Embedding).HasColumnType($"vector({IEmbeddingService.Dimensions})");
+
+            e.HasIndex(s => s.Embedding)
+                .HasMethod("hnsw")
+                .HasOperators("vector_cosine_ops");
         });
 
         builder.Entity<Order>(e =>
