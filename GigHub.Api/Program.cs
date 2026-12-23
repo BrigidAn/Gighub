@@ -115,6 +115,13 @@ builder.Services.AddDbContext<AppDbContext>(options =>
         builder.Configuration.GetConnectionString("DefaultConnection"),
         o => o.UseVector()));
 
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+
+builder.Services.AddCors(o => o.AddPolicy("client", policy =>
+    policy.WithOrigins(allowedOrigins)
+          .AllowAnyHeader()
+          .AllowAnyMethod()));
+
 builder.Services.AddHostedService<EmbeddingBackfillService>();
 
 builder.Services.AddRateLimiter(o =>
@@ -152,6 +159,8 @@ if (app.Environment.IsDevelopment())
         options.SwaggerEndpoint("/openapi/v1.json", "GigHub API v1");
     });
 }
+
+app.UseCors("client");
 
 app.UseAuthentication();
 
