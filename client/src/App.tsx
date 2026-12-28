@@ -1,40 +1,25 @@
-import { useQuery } from "@tanstack/react-query";
-import { apiFetch } from "./api/client";
-import type { Service } from "./api/types";
+import { Route, Routes } from "react-router";
+import Navbar from "./pages/Navbar";
+import ServicesPage from "./pages/ServicesPage";
+import LoginPage from "./pages/LoginPage";
+import AccountPage from "./pages/AccountPage";
+import { RequireAuth } from "./auth/RequireAuth";
+import RegisterPage from "./pages/RegisterPage";
 
 function App() {
-  const {
-    data: services,
-    isLoading,
-    error,
-  } = useQuery({
-    queryKey: ["services"],
-    queryFn: () => apiFetch<Service[]>("/api/services"),
-  });
-
-  if (isLoading) {
-    return <p>Loading...</p>;
-  }
-
-  if (error) {
-    return <p>Something went wrong: {error.message}</p>;
-  }
-
   return (
-    <main>
-      <h1>GigHub</h1>
-      <ul>
-        {services?.map((service) => (
-          <li key={service.id}>
-            <h2>{service.title}</h2>
-            <p>{service.categoryName}</p>
-            <p>
-              R{service.priceFrom} – R{service.priceTo}
-            </p>
-          </li>
-        ))}
-      </ul>
-    </main>
+    <>
+      <Navbar />
+      <Routes>
+        <Route path="/" element={<ServicesPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+
+        <Route element={<RequireAuth />}>
+          <Route path="/account" element={<AccountPage />} />
+        </Route>
+      </Routes>
+    </>
   );
 }
 

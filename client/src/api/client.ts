@@ -1,4 +1,4 @@
-import { getToken } from './token'
+import { clearToken, getToken } from './token'
 
 const API_URL = import.meta.env.VITE_API_URL as string
 
@@ -29,6 +29,11 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
 
   if (res.status === 204) {
     return undefined as T
+  }
+
+  if (res.status === 401 && token) {
+    clearToken();
+    window.dispatchEvent(new Event("auth:logout"));
   }
 
   const data = await res.json().catch(() => null)
