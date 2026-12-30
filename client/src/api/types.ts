@@ -11,7 +11,7 @@ export type Service = {
   createdAt: string
   averageRating: number | null
   reviewCount: number
-}
+};
 
 export type Role = "Freelancer" | "Client";
 
@@ -34,4 +34,25 @@ export type Review = {
   comment: string;
   clientName: string;
   createdAt: string;
-}
+};
+
+export type Category = {
+  id: number;
+  name: string;
+};
+
+export type CleanSuggestion = {
+  title: string;
+  description: string;
+  categoryId: number | null;
+  priceFrom: number | null;
+  priceTo: number | null;
+};
+
+export type ServiceFormValues = {
+  title: string;
+  description: string;
+  categoryId: string;
+  priceFrom: string;
+  priceTo: string;
+};

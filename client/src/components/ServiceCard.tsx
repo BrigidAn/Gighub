@@ -13,7 +13,7 @@ function ServiceCard({ service }: ServiceCardProps) {
         <h2>{service.title}</h2>
       </Link>
       <p>
-        {service.categoryName} . by {service.freelancerName}
+        {service.categoryName} · by {service.freelancerName}
       </p>
       <p>{formatPriceRange(service.priceFrom, service.priceTo)}</p>
       {service.averageRating !== null ? (

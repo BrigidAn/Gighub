@@ -1,5 +1,5 @@
-import { Link, useNavigate } from 'react-router';
-import { useAuth } from '../auth/AuthContext';
+import { Link, useNavigate } from "react-router";
+import { useAuth } from "../auth/AuthContext";
 
 function Navbar() {
   const navigate = useNavigate();
@@ -7,20 +7,25 @@ function Navbar() {
 
   const handleLogout = () => {
     logout();
-    navigate('/');
+    navigate("/");
   };
 
-  const displayName = user?.displayName ??'';
+  const displayName = user?.displayName ?? "";
 
   return (
     <nav>
       <Link to="/">GigHub</Link>
 
+      {user?.role === "Freelancer" && (
+        <Link to="/freelancer/services/new">New listing</Link>
+      )}
       {user ? (
         <>
           <span>Hi, {displayName}</span>
           <Link to="/account">Account</Link>
-          <button type="button" onClick={handleLogout}>Log out</button>
+          <button type="button" onClick={handleLogout}>
+            Log out
+          </button>
         </>
       ) : (
         <>
