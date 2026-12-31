@@ -7,7 +7,7 @@ import ServiceCard from "../components/ServiceCard";
 import styles from "../pages/ServicesPage.module.css";
 import { useAuth } from "../auth/AuthContext";
 
-function ServicePage() {
+function ServicesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const q = searchParams.get("q") ?? "";
   const { user } = useAuth();
@@ -96,4 +96,4 @@ function ServicePage() {
   );
 }
 
-export default ServicePage;
+export default ServicesPage;
