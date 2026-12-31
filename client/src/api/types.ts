@@ -56,3 +56,19 @@ export type ServiceFormValues = {
   priceFrom: string;
   priceTo: string;
 };
+
+export type OrderStatus = "Pending" | "Accepted" | "Declined" | "Completed" | "Cancelled";
+
+export type Order = {
+  id: number;
+  serviceId: number;
+  serviceTitle: string;
+  clientId: string;
+  clientName: string;
+  freelancerId: string;
+  freelancerName: string;
+  status: OrderStatus;
+  agreedPrice: number;
+  createdAt: string;
+  hasReview: boolean;
+};

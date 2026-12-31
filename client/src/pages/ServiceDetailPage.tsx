@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "react-router";
 import { ApiError, apiFetch } from "../api/client";
-import type { Review, Service } from "../api/types";
+import { type Order, type Review, type Service } from "../api/types";
 import { useAuth } from "../auth/AuthContext";
 import { formatDate, formatPriceRange } from "../utils/format";
 import ErrorAlert from "../components/ErrorAlert";
+import { useState, type FormEvent } from "react";
 
 function ServiceDetailPage() {
   const navigate = useNavigate();
@@ -78,11 +79,17 @@ function ServiceDetailPage() {
       <p>{formatPriceRange(service.priceFrom, service.priceTo)}</p>
       <p style={{ whiteSpace: "pre-line" }}>{service.description}</p>
 
-      {user?.role === "Client" && (
-        <button type="button" disabled>
-          Order this service
-        </button>
+      {user?.role === "Client" && <OrderServiceForm service={service}/>}
+
+      {!user && (
+        <p>
+          <Link to="/login" state={{ from: `/services/${serviceId}` }}>
+            Log in
+          </Link>{" "}
+          to order this service.
+        </p>
       )}
+
       {isOwner && (
         <div>
           <p>This is your listing.</p>
@@ -132,6 +139,56 @@ function ServiceDetailPage() {
         )}
       </section>
     </main>
+  );
+}
+
+function OrderServiceForm({ service }: { service: Service }) {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [price, setPrice] = useState(service.priceFrom.toString());
+
+  const order = useMutation({
+    mutationFn: () =>
+      apiFetch<Order>("/api/orders", {
+        method: "POST",
+        body: JSON.stringify({
+          serviceId: service.id,
+          agreedPrice: Number(price),
+        }),
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["orders"] });
+      navigate("/orders");
+    },
+  });
+
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    order.mutate();
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <h2>Order this service</h2>
+      <label htmlFor="price">Your price (ZAR)</label>
+      <input
+        id="price"
+        type="number"
+        min={service.priceFrom}
+        max={service.priceTo}
+        step={1}
+        value={price}
+        onChange={(e) => setPrice(e.target.value)}
+        required
+      />
+      <small>
+        Between {formatPriceRange(service.priceFrom, service.priceTo)}
+      </small>
+      <ErrorAlert error={order.error} />
+      <button type="submit" disabled={order.isPending}>
+        {order.isPending ? "Placing order..." : "Place order"}
+      </button>
+    </form>
   );
 }
 

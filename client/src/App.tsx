@@ -8,6 +8,7 @@ import RegisterPage from "./pages/RegisterPage";
 import ServiceDetailPage from "./pages/ServiceDetailPage";
 import NewServicePage from "./pages/NewServicePage";
 import EditServicePage from "./pages/EditServicePage";
+import OrdersPage from "./pages/OrdersPage";
 
 function App() {
   return (
@@ -21,6 +22,7 @@ function App() {
 
         <Route element={<RequireAuth />}>
           <Route path="/account" element={<AccountPage />} />
+          <Route path="/orders" element={<OrdersPage />} />
         </Route>
         <Route element={<RequireAuth role="Freelancer" />}>
           <Route path="/freelancer/services/new" element={<NewServicePage />} />

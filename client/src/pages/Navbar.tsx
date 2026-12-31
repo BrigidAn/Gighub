@@ -22,6 +22,7 @@ function Navbar() {
       {user ? (
         <>
           <span>Hi, {displayName}</span>
+          <Link to="/orders">Orders</Link>
           <Link to="/account">Account</Link>
           <button type="button" onClick={handleLogout}>
             Log out
