@@ -63,16 +63,16 @@ function NewServicePage() {
   const missingFields = usedAi && (values.categoryId === "" || values.priceFrom === "");
 
   return (
-    <main>
+    <main className="container page">
       <h1>Create a listing</h1>
 
-      <section aria-labelledby="assist-heading">
+      <section className="card stack" aria-labelledby="assist-heading">
         <h2 id="assist-heading">1. Describe your service (optional)</h2>
         <p>
           Write a few rough notes and the AI assistant will draft your listing. You can edit
           everything before publishing.
         </p>
-        <form onSubmit={handleAssist}>
+        <form className="form" onSubmit={handleAssist}>
           <label htmlFor="notes">Your notes</label>
           <textarea
             id="notes"
@@ -84,14 +84,14 @@ function NewServicePage() {
             placeholder="e.g. I design logos and brand identities for small businesses, 5 years experience, usually charge R800 to R2500"
             required
           />
-          <button type="submit" disabled={assist.isPending}>
-            {assist.isPending ? "Writing your listing..." : "Write it with AI"}
+          <button type="submit" className="btn" disabled={assist.isPending}>
+            {assist.isPending ? "Writing your listing..." : "✨ Write it with AI"}
           </button>
         </form>
         {assist.error && <p role="alert">{assistErrorMessage(assist.error)}</p>}
       </section>
 
-      <section aria-labelledby="form-heading">
+      <section className="card stack" aria-labelledby="form-heading">
         <h2 id="form-heading">2. Review and publish</h2>
         {usedAi && (
           <p role="status">

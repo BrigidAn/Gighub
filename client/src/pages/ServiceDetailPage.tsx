@@ -3,9 +3,10 @@ import { Link, useNavigate, useParams } from "react-router";
 import { ApiError, apiFetch } from "../api/client";
 import { type Order, type Review, type Service } from "../api/types";
 import { useAuth } from "../auth/AuthContext";
-import { formatDate, formatPriceRange } from "../utils/format";
+import { formatDate, formatPriceRange, pluralize } from "../utils/format";
 import ErrorAlert from "../components/ErrorAlert";
 import { useState, type FormEvent } from "react";
+import styles from "../pages/ServiceDetailPage.module.css";
 
 function ServiceDetailPage() {
   const navigate = useNavigate();
@@ -39,11 +40,11 @@ function ServiceDetailPage() {
   const notFound =
     !isValidId ||
     (serviceQuery.error instanceof ApiError &&
-      serviceQuery.error.status === 400);
+      serviceQuery.error.status === 404);
 
   if (notFound) {
     return (
-      <main>
+      <main className="container page">
         <h1>Service not found</h1>
         <Link to="/">Back to services</Link>
       </main>
@@ -70,74 +71,104 @@ function ServiceDetailPage() {
   }
 
   return (
-    <main>
+    <main className="container page">
       <Link to="/">← Back to services</Link>
-      <h1>{service.title}</h1>
-      <p>
-        {service.categoryName} · by {service.freelancerName}
-      </p>
-      <p>{formatPriceRange(service.priceFrom, service.priceTo)}</p>
-      <p style={{ whiteSpace: "pre-line" }}>{service.description}</p>
-
-      {user?.role === "Client" && <OrderServiceForm service={service}/>}
-
-      {!user && (
-        <p>
-          <Link to="/login" state={{ from: `/services/${serviceId}` }}>
-            Log in
-          </Link>{" "}
-          to order this service.
-        </p>
-      )}
-
-      {isOwner && (
-        <div>
-          <p>This is your listing.</p>
-          <Link to={`/freelancer/services/${service.id}/edit`}>Edit</Link>
-          <button
-            type="button"
-            onClick={handleDelete}
-            disabled={deleteMutation.isPending}
-          >
-            {deleteMutation.isPending ? "Deleting..." : "Delete"}
-          </button>
-          <ErrorAlert error={deleteMutation.error} />
-        </div>
-      )}
-
-      <section>
-        <h2>Reviews</h2>
-        {service.averageRating !== null && (
-          <p
-            aria-label={`Average rating ${service.averageRating.toFixed(1)} out of 5 from ${service.reviewCount} reviews`}
-          >
-            ★ {service.averageRating.toFixed(1)} · {service.reviewCount} reviews
+      <div className={styles.layout}>
+        <article className="stack">
+          <h1>{service.title}</h1>
+          <p className="muted">
+            {service.categoryName} · by {service.freelancerName}
           </p>
-        )}
+          <p className={styles.description}>{service.description}</p>
 
-        {reviewsQuery.isLoading && <p>Loading reviews...</p>}
+          <section className={`stack ${styles.reviews}`}>
+            <h2>Reviews</h2>
+            {service.averageRating !== null && (
+              <p>
+                <span className="stars">★</span>{" "}
+                {service.averageRating.toFixed(1)} ·{" "}
+                {pluralize(service.reviewCount, "review")}
+              </p>
+            )}
 
-        {reviewsQuery.error && <p role="alert">Reviews couldn't be loaded.</p>}
+            {reviewsQuery.isLoading && <p>Loading reviews...</p>}
 
-        {reviewsQuery.data && reviews.length === 0 && <p>No reviews left</p>}
+            {reviewsQuery.error && (
+              <p role="alert">Reviews couldn't be loaded.</p>
+            )}
 
-        {reviews.length > 0 && (
-          <ul>
-            {reviews.map((review) => (
-              <li key={review.id}>
-                <p aria-label={`${review.rating} out of 5 stars`}>
-                  {"★".repeat(Number(review.rating)) +
-                    "☆".repeat(5 - Number(review.rating))}
-                </p>
-                {review.comment && <p>{review.comment}</p>}
-                <p>
-                  {review.clientName} · {formatDate(review.createdAt)}
-                </p>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+            {reviewsQuery.data && reviews.length === 0 && (
+              <p>No reviews left</p>
+            )}
+
+            {reviews.length > 0 && (
+              <ul>
+                {reviews.map((review) => (
+                  <li className="card stack" key={review.id}>
+                    <p aria-label={`${review.rating} out of 5 stars`}>
+                      <span className="stars">
+                        {"★".repeat(Number(review.rating)) +
+                          "☆".repeat(5 - Number(review.rating))}{" "}
+                      </span>
+                    </p>
+                    {review.comment && <p>{review.comment}</p>}
+                    <p>
+                      {review.clientName} · {formatDate(review.createdAt)}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </article>
+
+        <aside className={`card stack ${styles.sidebar}`}>
+          <p className={styles.price}>
+            {formatPriceRange(service.priceFrom, service.priceTo)}
+          </p>
+
+          {user?.role === "Client" && <OrderServiceForm service={service} />}
+
+          {!user && (
+            <p>
+              <Link to="/login" state={{ from: `/services/${serviceId}` }}>
+                Log in
+              </Link>{" "}
+              to order this service.
+            </p>
+          )}
+
+          {isOwner && (
+            <div>
+              <p>This is your listing.</p>
+              <hr
+                style={{
+                  border: "none",
+                  borderTop: "1px solid #e5e7eb11",
+                  margin: "16px 0",
+                }}
+              />
+              <div className={styles.actions}>
+                <Link
+                  className="btn"
+                  to={`/freelancer/services/${service.id}/edit`}
+                >
+                  Edit
+                </Link>
+                <button
+                  type="button"
+                  className="btn btn-danger"
+                  onClick={handleDelete}
+                  disabled={deleteMutation.isPending}
+                >
+                  {deleteMutation.isPending ? "Deleting..." : "Delete"}
+                </button>
+                <ErrorAlert error={deleteMutation.error} />
+              </div>
+            </div>
+          )}
+        </aside>
+      </div>
     </main>
   );
 }
@@ -168,24 +199,26 @@ function OrderServiceForm({ service }: { service: Service }) {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form className="form" onSubmit={handleSubmit}>
       <h2>Order this service</h2>
-      <label htmlFor="price">Your price (ZAR)</label>
-      <input
-        id="price"
-        type="number"
-        min={service.priceFrom}
-        max={service.priceTo}
-        step={1}
-        value={price}
-        onChange={(e) => setPrice(e.target.value)}
-        required
-      />
-      <small>
-        Between {formatPriceRange(service.priceFrom, service.priceTo)}
-      </small>
+      <div className="field">
+        <label htmlFor="price">Your price (ZAR)</label>
+        <input
+          id="price"
+          type="number"
+          min={service.priceFrom}
+          max={service.priceTo}
+          step={1}
+          value={price}
+          onChange={(e) => setPrice(e.target.value)}
+          required
+        />
+        <small className="hint">
+          Between {formatPriceRange(service.priceFrom, service.priceTo)}
+        </small>
+      </div>
       <ErrorAlert error={order.error} />
-      <button type="submit" disabled={order.isPending}>
+      <button type="submit" className="btn" disabled={order.isPending}>
         {order.isPending ? "Placing order..." : "Place order"}
       </button>
     </form>

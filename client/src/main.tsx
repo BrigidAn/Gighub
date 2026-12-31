@@ -6,6 +6,7 @@ import "./index.css";
 import App from "./App.tsx";
 import { AuthProvider } from "./auth/AuthContext.tsx";
 import { ApiError } from "./api/client.ts";
+import "@fontsource-variable/inter";
 
 const queryClient = new QueryClient({
   defaultOptions: {

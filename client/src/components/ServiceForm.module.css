@@ -1,0 +1,10 @@
+.priceRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.priceRow .field {
+  flex: 1;
+  min-width: 140px;
+}

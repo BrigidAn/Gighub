@@ -1,5 +1,5 @@
 import { Route, Routes } from "react-router";
-import Navbar from "./pages/Navbar";
+import Navbar from "./components/Navbar";
 import ServicesPage from "./pages/ServicesPage";
 import LoginPage from "./pages/LoginPage";
 import AccountPage from "./pages/AccountPage";

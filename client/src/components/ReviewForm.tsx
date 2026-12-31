@@ -34,7 +34,7 @@ function ReviewForm({ order, onDone }: ReviewFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form className="form" onSubmit={handleSubmit}>
       <fieldset>
         <legend>Rating</legend>
         {[1, 2, 3, 4, 5].map((n) => (
@@ -53,22 +53,24 @@ function ReviewForm({ order, onDone }: ReviewFormProps) {
         ))}
       </fieldset>
 
-      <label htmlFor={`comment-${order.id}`}>Comment (optional)</label>
-      <textarea
-        id={`comment-${order.id}`}
-        value={comment}
-        onChange={(e) => setComment(e.target.value)}
-        maxLength={1000}
-        rows={3}
-        placeholder="How was working with this freelancer?"
-      />
+      <div className="field">
+        <label htmlFor={`comment-${order.id}`}>Comment (optional)</label>
+        <textarea
+          id={`comment-${order.id}`}
+          value={comment}
+          onChange={(e) => setComment(e.target.value)}
+          maxLength={1000}
+          rows={3}
+          placeholder="How was working with this freelancer?"
+        />
+      </div>
 
       <ErrorAlert error={review.error} />
 
-      <button type="submit" disabled={review.isPending}>
+      <button type="submit" className="btn" disabled={review.isPending}>
         {review.isPending ? "Submitting..." : "Submit review"}
       </button>
-      <button type="button" onClick={onDone}>
+      <button type="button" className="btn btn-secondary" onClick={onDone}>
         Cancel
       </button>
     </form>

@@ -2,6 +2,7 @@ import { type FormEvent } from "react";
 import type { ServiceFormValues } from "../api/types";
 import { useCategories } from "../api/useCategories";
 import ErrorAlert from "./ErrorAlert";
+import styles from "../components/ServiceForm.module.css";
 
 type ServiceFormProps = {
   values: ServiceFormValues;
@@ -32,28 +33,32 @@ function ServiceForm({
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <label htmlFor="title">Title</label>
-      <input
-        id="title"
-        value={values.title}
-        onChange={(e) => update("title", e.target.value)}
-        maxLength={120}
-        required
-      />
+    <form className="form" onSubmit={handleSubmit}>
+      <div className="field">
+        <label htmlFor="title">Title</label>
+        <input
+          id="title"
+          value={values.title}
+          onChange={(e) => update("title", e.target.value)}
+          maxLength={120}
+          required
+        />
+      </div>
 
-      <label htmlFor="description">Description</label>
-      <textarea
-        id="description"
-        value={values.description}
-        onChange={(e) => update("description", e.target.value)}
-        maxLength={2000}
-        rows={8}
-        required
-      />
-      <small>{values.description.length} / 2000</small>
+      <div className="field">
+        <label htmlFor="description">Description</label>
+        <textarea
+          id="description"
+          value={values.description}
+          onChange={(e) => update("description", e.target.value)}
+          maxLength={2000}
+          rows={8}
+          required
+        />
+        <small className="hint">{values.description.length} / 2000</small>
+      </div>
 
-      <label htmlFor="categoryId">Category</label>
+      <label htmlFor="categoryId">CatPegory</label>
       <select
         id="categoryId"
         value={values.categoryId}
@@ -68,33 +73,37 @@ function ServiceForm({
         ))}
       </select>
 
-      <fieldset>
+      <fieldset className={styles.priceRow}>
         <legend>Price range (ZAR)</legend>
-        <label htmlFor="priceFrom">From</label>
-        <input
-          id="priceFrom"
-          type="number"
-          min={0}
-          step={50}
-          value={values.priceFrom}
-          onChange={(e) => update("priceFrom", e.target.value)}
-          required
-        />
-        <label htmlFor="priceTo">To</label>
-        <input
-          id="priceTo"
-          type="number"
-          min={0}
-          step={50}
-          value={values.priceTo}
-          onChange={(e) => update("priceTo", e.target.value)}
-          required
-        />
+        <div className="field">
+          <label htmlFor="priceFrom">From</label>
+          <input
+            id="priceFrom"
+            type="number"
+            min={0}
+            step={50}
+            value={values.priceFrom}
+            onChange={(e) => update("priceFrom", e.target.value)}
+            required
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="priceTo">To</label>
+          <input
+            id="priceTo"
+            type="number"
+            min={0}
+            step={50}
+            value={values.priceTo}
+            onChange={(e) => update("priceTo", e.target.value)}
+            required
+          />
+        </div>
       </fieldset>
 
       <ErrorAlert error={error} />
 
-      <button type="submit" disabled={isSubmitting}>
+      <button type="submit" className="btn" disabled={isSubmitting}>
         {isSubmitting ? "Saving..." : submitLabel}
       </button>
     </form>

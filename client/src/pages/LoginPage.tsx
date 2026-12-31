@@ -32,37 +32,41 @@ function LoginPage() {
   }
 
   return (
-    <main>
+    <main className="container page">
       <h1>Log in</h1>
-      <form onSubmit={handleSubmit}>
-        <label htmlFor="email">Email</label>
-        <input
-          id="email"
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          autoComplete="email"
-          required
-        />
+      <form className="card form narrow" onSubmit={handleSubmit}>
+        <div className="field">
+          <label htmlFor="email">Email</label>
+          <input
+            id="email"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            autoComplete="email"
+            required
+          />
+        </div>
 
-        <label htmlFor="password">Password</label>
-        <input
-          id="password"
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          autoComplete="current-password"
-          required
-        />
+        <div className="field">
+          <label htmlFor="password">Password</label>
+          <input
+            id="password"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete="current-password"
+            required
+          />
+        </div>
 
         {mutation.error && <p role="alert">{mutation.error.message}</p>}
 
-        <button type="submit" disabled={mutation.isPending}>
+        <button className="btn" type="submit" disabled={mutation.isPending}>
           {mutation.isPending ? "Logging in..." : "Log in"}
         </button>
       </form>
 
-      <p>
+      <p className="narrow">
         No account yet? <Link to="/register">Register</Link>
       </p>
     </main>

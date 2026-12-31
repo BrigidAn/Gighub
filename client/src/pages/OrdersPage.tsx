@@ -6,8 +6,14 @@ import type { Order } from "../api/types";
 import { useAuth } from "../auth/AuthContext";
 import ErrorAlert from "../components/ErrorAlert";
 import ReviewForm from "../components/ReviewForm";
+import serviceCardStyles from "../components/ServiceCard.module.css";
 import { formatDate, formatPrice } from "../utils/format";
-import { actionLabels, availableActions, type OrderAction } from "../utils/orderActions";
+import {
+  actionLabels,
+  availableActions,
+  type OrderAction,
+} from "../utils/orderActions";
+import styles from "../pages/OrdersPage.module.css";
 
 const confirmMessages: Partial<Record<OrderAction, string>> = {
   decline: "Decline this order?",
@@ -19,13 +25,23 @@ function OrdersPage() {
   const queryClient = useQueryClient();
   const [reviewingId, setReviewingId] = useState<number | null>(null);
 
-  const { data: orders, isLoading, error } = useQuery({
+  const {
+    data: orders,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ["orders", "mine"],
     queryFn: () => apiFetch<Order[]>("/api/orders/mine"),
   });
 
   const changeStatus = useMutation({
-    mutationFn: ({ orderId, action }: { orderId: number; action: OrderAction }) =>
+    mutationFn: ({
+      orderId,
+      action,
+    }: {
+      orderId: number;
+      action: OrderAction;
+    }) =>
       apiFetch<Order>(`/api/orders/${orderId}/${action}`, { method: "POST" }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["orders"] });
@@ -43,7 +59,7 @@ function OrdersPage() {
   const isFreelancer = user.role === "Freelancer";
 
   return (
-    <main>
+    <main className="container page">
       <h1>My orders</h1>
 
       <ErrorAlert error={changeStatus.error} />
@@ -57,55 +73,79 @@ function OrdersPage() {
             "You haven't received any orders yet."
           ) : (
             <>
-              You haven't placed any orders yet. <Link to="/">Browse services</Link>
+              You haven't placed any orders yet.{" "}
+              <Link to="/">Browse services</Link>
             </>
           )}
         </p>
       )}
 
       {orders && orders.length > 0 && (
-        <ul>
+        <ul className="stack">
           {orders.map((order) => {
             const actions = availableActions(order.status, user.role);
-            const canReview = !isFreelancer && order.status === "Completed" && !order.hasReview;
+            const canReview =
+              !isFreelancer && order.status === "Completed" && !order.hasReview;
 
             return (
-              <li key={order.id}>
-                <h2>
-                  <Link to={`/services/${order.serviceId}`}>{order.serviceTitle}</Link>
-                </h2>
-                <p>
-                  {isFreelancer ? `Client: ${order.clientName}` : `Freelancer: ${order.freelancerName}`}
+              <li className="card stack" key={order.id}>
+                <div className={styles.header}>
+                  <h2>
+                    <Link
+                      to={`/services/${order.serviceId}`}
+                      className={serviceCardStyles.titleLink}
+                    >
+                      {order.serviceTitle}
+                    </Link>
+                  </h2>
+                  <span className="badge" data-status={order.status}>
+                    {order.status}
+                  </span>
+                </div>
+                <p className="muted">
+                  {isFreelancer
+                    ? `Client: ${order.clientName}`
+                    : `Freelancer: ${order.freelancerName}`}
                 </p>
-                <p>
-                  {formatPrice(order.agreedPrice)} · ordered {formatDate(order.createdAt)}
-                </p>
-                <p>
-                  Status: <strong>{order.status}</strong>
+                <p className="muted">
+                  {formatPrice(order.agreedPrice)} · ordered{" "}
+                  {formatDate(order.createdAt)}
                 </p>
 
-                {actions.map((action) => (
-                  <button
-                    key={action}
-                    type="button"
-                    onClick={() => handleAction(order.id, action)}
-                    disabled={changeStatus.isPending}
-                  >
-                    {actionLabels[action]}
-                  </button>
-                ))}
+                <div className={styles.actions}>
+                  {actions.map((action) => (
+                    <button 
+                    className={action === "decline" || action === "cancel" ? "btn btn-danger" : "btn"}
+                      key={action}
+                      type="button"
+                      onClick={() => handleAction(order.id, action)}
+                      disabled={changeStatus.isPending}
+                    >
+                      {actionLabels[action]}
+                    </button>
+                  ))}
 
-                {canReview && reviewingId !== order.id && (
-                  <button type="button" onClick={() => setReviewingId(order.id)}>
-                    Leave a review
-                  </button>
-                )}
+                  {canReview && reviewingId !== order.id && (
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      onClick={() => setReviewingId(order.id)}
+                    >
+                      Leave a review
+                    </button>
+                  )}
+                </div>
 
                 {reviewingId === order.id && (
-                  <ReviewForm order={order} onDone={() => setReviewingId(null)} />
+                  <ReviewForm
+                    order={order}
+                    onDone={() => setReviewingId(null)}
+                  />
                 )}
 
-                {!isFreelancer && order.hasReview && <p>You've reviewed this order.</p>}
+                {!isFreelancer && order.hasReview && (
+                  <p>You've reviewed this order.</p>
+                )}
               </li>
             );
           })}

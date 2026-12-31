@@ -37,62 +37,70 @@ function RegisterPage() {
   }
 
   return (
-    <main>
+    <main className="container page">
       <h1>Register</h1>
-      <form onSubmit={handleSubmit}>
-        <label htmlFor="displayName">Display name</label>
-        <input
-          id="displayName"
-          type="text"
-          value={displayName}
-          onChange={(e) => setDisplayName(e.target.value)}
-          autoComplete="name"
-          required
-        />
+      <form className="card form narrow" onSubmit={handleSubmit}>
+        <div className="field">
+          <label htmlFor="displayName">Display name</label>
+          <input
+            id="displayName"
+            type="text"
+            value={displayName}
+            onChange={(e) => setDisplayName(e.target.value)}
+            autoComplete="name"
+            required
+          />
+        </div>
 
-        <label htmlFor="email">Email</label>
-        <input
-          id="email"
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          autoComplete="email"
-          required
-        />
+        <div className="field">
+          <label htmlFor="email">Email</label>
+          <input
+            id="email"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            autoComplete="email"
+            required
+          />
+        </div>
 
-        <label htmlFor="password">Password</label>
-        <input
-          id="password"
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          autoComplete="new-password"
-          required
-        />
+        <div className="field">
+          <label htmlFor="password">Password</label>
+          <input
+            id="password"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete="new-password"
+            required
+          />
+        </div>
 
-        <fieldset>
-          <legend>I want to</legend>
-          <label>
-            <input
-              type="radio"
-              name="role"
-              value="Client"
-              checked={role === "Client"}
-              onChange={() => setRole("Client")}
-            />
-            Hire freelancers
-          </label>
-          <label>
-            <input
-              type="radio"
-              name="role"
-              value="Freelancer"
-              checked={role === "Freelancer"}
-              onChange={() => setRole("Freelancer")}
-            />
-            Offer my services
-          </label>
-        </fieldset>
+        <div className="field">
+          <fieldset>
+            <legend>I want to</legend>
+            <label>
+              <input
+                type="radio"
+                name="role"
+                value="Client"
+                checked={role === "Client"}
+                onChange={() => setRole("Client")}
+              />
+              Hire freelancers
+            </label>
+            <label>
+              <input
+                type="radio"
+                name="role"
+                value="Freelancer"
+                checked={role === "Freelancer"}
+                onChange={() => setRole("Freelancer")}
+              />
+              Offer my services
+            </label>
+          </fieldset>
+        </div>
 
         {mutation.error && (
           <div role="alert">
@@ -107,12 +115,12 @@ function RegisterPage() {
           </div>
         )}
 
-        <button type="submit" disabled={mutation.isPending}>
+        <button className="btn" type="submit" disabled={mutation.isPending}>
           {mutation.isPending ? "Creating account..." : "Create account"}
         </button>
       </form>
 
-      <p>
+      <p className="narrow">
         Already have an account? <Link to="/login">Log in</Link>
       </p>
     </main>

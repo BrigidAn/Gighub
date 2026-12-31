@@ -72,7 +72,7 @@ function EditServiceForm({ service }: { service: Service }) {
   });
 
   return (
-    <main>
+    <main className="container page">
       <Link to={`/services/${service.id}`}>← Back to listing</Link>
       <h1>Edit listing</h1>
       <ServiceForm
