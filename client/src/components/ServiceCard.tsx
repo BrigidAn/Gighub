@@ -9,15 +9,17 @@ type ServiceCardProps = {
 };
 
 function ServiceCard({ service }: ServiceCardProps) {
-const { user } = useAuth();
-const isMine = user?.id === service.freelancerId;
-
+  const { user } = useAuth();
+  const isMine = user?.id === service.freelancerId;
 
   return (
     <li className={`card stack ${styles.card}`}>
-      <Link to={`/services/${service.id}`} className={styles.titleLink}>
-        <h2>{service.title} {isMine && <span className="badge">Your listing</span>} </h2>
-      </Link>
+      <div className={styles.header}>
+        <Link to={`/services/${service.id}`} className={styles.titleLink}>
+          <h2>{service.title}</h2>
+        </Link>
+        {isMine && <span className="badge">Your listing</span>}
+      </div>
       <p className="muted">
         {service.categoryName} · by {service.freelancerName}
       </p>
