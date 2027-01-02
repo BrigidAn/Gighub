@@ -16,7 +16,10 @@ using Microsoft.OpenApi;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseNpgsql(
+        DatabaseConnection.Resolve(
+            builder.Configuration, builder.Environment, forMigrations: EF.IsDesignTime),
+        o => o.UseVector()));
 
 // Settings
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
@@ -97,6 +100,8 @@ builder.Services.AddOpenApi(options =>
 });
 
 builder.Services.Configure<GeminiOptions>(builder.Configuration.GetSection("Gemini"));
+if (string.IsNullOrWhiteSpace(builder.Configuration["Gemini:ApiKey"]))
+    throw new InvalidOperationException("Gemini:ApiKey is not set. Jwt:Key is not set (user-secrets locally, an environment variable in production).");
 
 builder.Services.AddHttpClient<IListingAssistant, GeminiListingAssistant>(client =>
 {
@@ -109,11 +114,6 @@ builder.Services.AddHttpClient<IEmbeddingService, GeminiEmbeddingService>(client
     client.BaseAddress = new Uri("https://generativelanguage.googleapis.com/");
     client.Timeout = TimeSpan.FromSeconds(15);
 });
-
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(
-        builder.Configuration.GetConnectionString("DefaultConnection"),
-        o => o.UseVector()));
 
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
 
@@ -162,18 +162,22 @@ if (app.Environment.IsDevelopment())
 
 app.UseCors("client");
 
+app.UseDefaultFiles();
+
+app.UseStaticFiles();
+
 app.UseAuthentication();
 
 app.UseRateLimiter();
 
 app.UseAuthorization();
 
-app.UseHttpsRedirection();
-
-app.UseAuthorization();
-
 app.MapControllers();
 
-//await RoleSeeder.SeedAsync(app.Services);
+app.MapFallback("/api/{**path}", () => Results.NotFound());
+
+app.MapFallbackToFile("index.html");
+
+await RoleSeeder.SeedAsync(app.Services);
 
 app.Run();

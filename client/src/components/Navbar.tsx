@@ -11,8 +11,6 @@ function Navbar() {
     navigate("/");
   };
 
-  const displayName = user?.displayName ?? "";
-
   return (
     <header className={styles.header}>
       <nav className={`container ${styles.nav}`} aria-label="Main">
